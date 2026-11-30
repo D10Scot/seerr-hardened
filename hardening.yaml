@@ -1,0 +1,36 @@
+mode: S
+user: "65532:65532"
+read_only: true
+writable:
+  - path: /app/config
+    type: volume
+    reason: "settings.json, sqlite database (+WAL), logs, image proxy cache, anime list"
+  - path: /app/.next/cache
+    type: tmpfs
+    options: "size=256m,mode=1777"
+  - path: /tmp
+    type: tmpfs
+    options: "size=64m,mode=1777"
+cap_add: []
+ports:
+  - 5055
+smoke:
+  ready:
+    http: "http://127.0.0.1:5055/api/v1/status"
+    expect_status: 200
+  timeout_seconds: 180
+  env:
+    TZ: Etc/UTC
+egress:
+  build:
+    - {host: github.com, reason: "git clone of the upstream tag (commit verified against APP_COMMIT)"}
+    - {host: registry.npmjs.org, reason: "pnpm tarball (sha256 pinned) and lockfile-pinned npm packages (integrity verified)"}
+    - {host: nodejs.org, reason: "node-gyp headers tarball for compiling sqlite3 and bcrypt (sha256 pinned in the Dockerfile)"}
+build_bases: []
+exceptions:
+  - rule: KD-004
+    reason: "pnpm and node-headers tarballs are pinned by literal URL and sha256 in the Dockerfile; Renovate cannot update a hash, and a pnpm bump upstream fails the build until the pin is updated by hand (fails closed)"
+    expires: 2027-02-26
+  - rule: KD-005
+    reason: "nodemailer forced to 10.2.1 at build time (override + lockfile-only re-resolve, guarded to nodemailer lines only) to clear fixable HIGH advisories in two transitive copies under email-templates; remove when upstream bumps"
+    expires: 2027-02-26
