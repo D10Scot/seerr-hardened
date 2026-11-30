@@ -22,9 +22,9 @@ ENV CI=true HUSKY=0 NEXT_TELEMETRY_DISABLED=1 CYPRESS_INSTALL_BINARY=0 \
     npm_config_build_from_source=true npm_config_nodedir=/opt/node-headers/node-v22.23.5 \
     NODE_OPTIONS=--max-old-space-size=4096
 RUN set -eux \
- && mkdir -p /opt/pnpm /opt/node-headers \
+ && mkdir -p /opt/pnpm /opt/node-headers /usr/local/bin \
  && tar xzf /tmp/pnpm.tgz -C /opt/pnpm --strip-components=1 \
- && ln -s /opt/pnpm/bin/pnpm.cjs /usr/local/bin/pnpm \
+ && chmod 0755 /opt/pnpm/bin/pnpm.cjs && ln -s /opt/pnpm/bin/pnpm.cjs /usr/local/bin/pnpm \
  && ln -s /usr/lib/nodejs/npm/node_modules/node-gyp/bin/node-gyp.js /usr/local/bin/node-gyp \
  && tar xzf /tmp/node-headers.tgz -C /opt/node-headers \
  && test -f "${npm_config_nodedir}/include/node/node_api.h"
