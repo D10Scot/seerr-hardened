@@ -39,7 +39,7 @@ RUN set -eux \
 # Deviation KD-005: force the one fixable-HIGH transitive (nodemailer 7.0.13 / 9.1.1 under email-templates) to the version
 # seerr itself depends on directly (10.2.1). Only the lockfile entries for nodemailer may change; anything else fails the build.
 RUN set -eux \
- && node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.pnpm.overrides.nodemailer='10.2.1';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')" \
+ && node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.pnpm.overrides['email-templates>nodemailer']='10.2.1';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')" \
  && cp pnpm-lock.yaml /tmp/lock.orig \
  && pnpm install --lockfile-only --ignore-scripts \
  && { diff -U0 /tmp/lock.orig pnpm-lock.yaml > /tmp/lock.diff || test $? -eq 1; } \
