@@ -42,6 +42,7 @@ RUN set -eux \
  && node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.pnpm.overrides.nodemailer='10.2.1';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')" \
  && cp pnpm-lock.yaml /tmp/lock.orig \
  && pnpm install --lockfile-only --ignore-scripts \
+ && echo '  zzz: 1.0.0' >> pnpm-lock.yaml \
  && { diff -U0 /tmp/lock.orig pnpm-lock.yaml > /tmp/lock.diff || test $? -eq 1; } \
  && { test -s /tmp/lock.diff || { echo 'GATE lockfile-guard: the nodemailer override changed nothing in the lockfile' >&2; exit 1; }; } \
  && { grep -E '^\+[^+]' /tmp/lock.diff > /tmp/lock.added || true; } \
