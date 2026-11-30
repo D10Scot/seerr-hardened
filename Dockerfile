@@ -13,12 +13,14 @@ ARG APP_COMMIT
 COPY --from=nodedev /usr/bin/node /usr/bin/node
 COPY --from=nodedev /usr/lib/nodejs /usr/lib/nodejs
 # pnpm 10.24.0 (upstream's packageManager) straight from the registry tarball, hash-pinned (sha512 of this file is
-# 01ff8ae71b441990...; the registry's own dist.integrity matches). No corepack download, no npx.
+# 01ff8ae71b441990...; the registry's own dist.integrity matches). No corepack download, no npx;
+# npm_config_manage_package_manager_versions=false stops pnpm re-fetching the packageManager version itself.
 ADD --checksum=sha256:196f4bd174ebcbd99786b33452f144cb2dc32ef4e7138ed44491e9d43d702d75 https://registry.npmjs.org/pnpm/-/pnpm-10.24.0.tgz /tmp/pnpm.tgz
 # Node headers for node-gyp, so it never downloads them. sqlite3 and bcrypt are N-API add-ons, whose ABI is stable across
 # Node 22.x, so these headers need not track the DHI runtime's patch version. Hash from nodejs.org SHASUMS256.txt.
 ADD --checksum=sha256:be890e343a72acd49e3b0491aefdc55400ed8a8fa29272d2d1ad19823e80035f https://nodejs.org/dist/v22.23.5/node-v22.23.5-headers.tar.gz /tmp/node-headers.tgz
 ENV CI=true HUSKY=0 NEXT_TELEMETRY_DISABLED=1 CYPRESS_INSTALL_BINARY=0 \
+    npm_config_manage_package_manager_versions=false \
     npm_config_build_from_source=true npm_config_nodedir=/opt/node-headers/node-v22.23.5 \
     NODE_OPTIONS=--max-old-space-size=4096
 RUN set -eux \
@@ -34,8 +36,11 @@ RUN set -eux \
  && { test "$(git rev-parse HEAD)" = "${APP_COMMIT}" \
       || { echo "GATE tag-to-commit: ${APP_VERSION} resolves to $(git rev-parse HEAD), not the pinned APP_COMMIT ${APP_COMMIT}" >&2; exit 1; }; } \
  && want_pnpm="$(node -p "require('./package.json').packageManager.split('@')[1].split('+')[0]")" \
- && { test "$(pnpm --version)" = "${want_pnpm}" \
-      || { echo "GATE pnpm-version: pinned pnpm $(pnpm --version) differs from upstream packageManager ${want_pnpm}; update the tarball pin (KD-004)" >&2; exit 1; }; }
+ && have_pnpm="$(node -p "require('/opt/pnpm/package.json').version")" \
+ && { test "${have_pnpm}" = "${want_pnpm}" \
+      || { echo "GATE pnpm-version: pinned pnpm ${have_pnpm} differs from upstream packageManager ${want_pnpm}; update the tarball pin (KD-004)" >&2; exit 1; }; } \
+ && { test "$(pnpm --version)" = "${have_pnpm}" \
+      || { echo "GATE pnpm-version: the running pnpm is not the hash-pinned ${have_pnpm}, so pnpm switched versions" >&2; exit 1; }; }
 # Deviation KD-005: force the one fixable-HIGH transitive (nodemailer 7.0.13 / 9.1.1 under email-templates) to the version
 # seerr itself depends on directly (10.2.1). Only the lockfile entries for nodemailer may change; anything else fails the build.
 RUN set -eux \
