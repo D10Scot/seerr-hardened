@@ -3,7 +3,7 @@
 ARG APP_VERSION=v3.5.2
 ARG APP_COMMIT=18a90b4ed962cc56abc9087e305da5c18a3c7275
 
-# Node 22 (binary, npm's bundled node-gyp) comes from the DHI node -dev image; the C toolchain, python3 and git come
+# Node 22 (binary) comes from the DHI node -dev image; the C toolchain, python3 and git come
 # from the DHI buildpack-deps -dev image. Both are Debian 13 with glibc 2.41, so the compiled add-ons match the runtime.
 FROM dhi.io/node:22.23.5-debian13-dev@sha256:1882aad19de07f1ea983f6a2eb78f75d39c1d3e40a2fc2a1dada4da373e19ece AS nodedev
 
@@ -25,27 +25,29 @@ RUN set -eux \
  && mkdir -p /opt/pnpm /opt/node-headers /usr/local/bin \
  && tar xzf /tmp/pnpm.tgz -C /opt/pnpm --strip-components=1 \
  && chmod 0755 /opt/pnpm/bin/pnpm.cjs && ln -s /opt/pnpm/bin/pnpm.cjs /usr/local/bin/pnpm \
- && ln -s /usr/lib/nodejs/npm/node_modules/node-gyp/bin/node-gyp.js /usr/local/bin/node-gyp \
  && tar xzf /tmp/node-headers.tgz -C /opt/node-headers \
  && test -f "${npm_config_nodedir}/include/node/node_api.h"
 # Fetch the pinned upstream source; fail unless the tag still resolves to APP_COMMIT.
 WORKDIR /src
 RUN set -eux \
  && git clone --depth 1 --branch "${APP_VERSION}" https://github.com/seerr-team/seerr.git . \
- && test "$(git rev-parse HEAD)" = "${APP_COMMIT}" \
- && test "$(pnpm --version)" = "$(node -p "require('./package.json').packageManager.split('@')[1].split('+')[0]")"
+ && { test "$(git rev-parse HEAD)" = "${APP_COMMIT}" \
+      || { echo "GATE tag-to-commit: ${APP_VERSION} resolves to $(git rev-parse HEAD), not the pinned APP_COMMIT ${APP_COMMIT}" >&2; exit 1; }; } \
+ && want_pnpm="$(node -p "require('./package.json').packageManager.split('@')[1].split('+')[0]")" \
+ && { test "$(pnpm --version)" = "${want_pnpm}" \
+      || { echo "GATE pnpm-version: pinned pnpm $(pnpm --version) differs from upstream packageManager ${want_pnpm}; update the tarball pin (KD-004)" >&2; exit 1; }; }
 # Deviation KD-005: force the one fixable-HIGH transitive (nodemailer 7.0.13 / 9.1.1 under email-templates) to the version
 # seerr itself depends on directly (10.2.1). Only the lockfile entries for nodemailer may change; anything else fails the build.
 RUN set -eux \
  && node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.pnpm.overrides.nodemailer='10.2.1';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')" \
  && cp pnpm-lock.yaml /tmp/lock.orig \
  && pnpm install --lockfile-only --ignore-scripts \
- && (diff -U0 /tmp/lock.orig pnpm-lock.yaml > /tmp/lock.diff || test $? -eq 1) \
- && test -s /tmp/lock.diff \
- && grep -E '^\+[^+]' /tmp/lock.diff > /tmp/lock.added \
- && test -s /tmp/lock.added \
- && if grep -vqE '^\+ +nodemailer: 10\.2\.1$' /tmp/lock.added; then echo 'unexpected lockfile change beyond nodemailer' >&2; cat /tmp/lock.diff >&2; exit 1; fi \
- && if grep -qE '^ +nodemailer@(7|9)\.' pnpm-lock.yaml; then echo 'old nodemailer still resolved' >&2; exit 1; fi
+ && { diff -U0 /tmp/lock.orig pnpm-lock.yaml > /tmp/lock.diff || test $? -eq 1; } \
+ && { test -s /tmp/lock.diff || { echo 'GATE lockfile-guard: the nodemailer override changed nothing in the lockfile' >&2; exit 1; }; } \
+ && { grep -E '^\+[^+]' /tmp/lock.diff > /tmp/lock.added || true; } \
+ && { test -s /tmp/lock.added || { echo 'GATE lockfile-guard: the override added no lockfile lines' >&2; exit 1; }; } \
+ && { if grep -vqE '^\+ +nodemailer: 10\.2\.1$' /tmp/lock.added; then echo 'GATE lockfile-guard: unexpected lockfile change beyond nodemailer: 10.2.1' >&2; cat /tmp/lock.diff >&2; exit 1; fi; } \
+ && { if grep -qE '^ +nodemailer@(7|9)\.' pnpm-lock.yaml; then echo 'GATE nodemailer-old: nodemailer 7.x or 9.x is still resolved after the override' >&2; exit 1; fi; }
 # Frozen install with no lifecycle scripts (this skips the root `npx only-allow` preinstall, which would fetch an unpinned
 # package, and every dependency's install script). The two native add-ons are then compiled from source, explicitly.
 RUN set -eux \
@@ -53,7 +55,9 @@ RUN set -eux \
  && find node_modules/.pnpm -path '*/node_modules/bcrypt/prebuilds' -type d -prune -exec rm -rf {} + \
  && pnpm rebuild sqlite3 bcrypt \
  && for d in node_modules/.pnpm/sqlite3@*/node_modules/sqlite3 node_modules/.pnpm/bcrypt@*/node_modules/bcrypt; do \
-      test -d "${d}/build/Release/obj.target" && test -n "$(find "${d}/build/Release/obj.target" -name '*.o' -print -quit)"; \
+      if ! test -n "$(find "${d}/build/Release/obj.target" -name '*.o' -print -quit 2>/dev/null)"; then \
+        echo "GATE native-build: no compiled object files under ${d}/build/Release/obj.target, so this add-on was not built from source" >&2; exit 1; fi; \
+      if test -e "${d}/prebuilds"; then echo "GATE native-build: ${d}/prebuilds exists, a prebuilt binary could be loaded" >&2; exit 1; fi; \
     done \
  && node -e "require('sqlite3');require('bcrypt');require('sharp')"
 RUN set -eux && COMMIT_TAG="${APP_COMMIT}" pnpm build && test -f .next/BUILD_ID && test -f dist/index.js

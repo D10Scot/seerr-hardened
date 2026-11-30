@@ -17,7 +17,8 @@ db.get('select sqlite_version() as v', (e, r) => {
     .catch(err => { console.error(err); process.exit(1); });
 });
 "
-# The version endpoint must report the pinned commit (committag.json shipped in the image).
+# committag.json (which the version endpoint serves) must hold a full 40-hex commit. This does not compare it with the
+# image's org.opencontainers.image.revision label; the Dockerfile writes both from the same APP_COMMIT.
 docker exec "${CONTAINER}" node -e "
 const c = require('/app/committag.json').commitTag;
 if (!/^[0-9a-f]{40}\$/.test(c)) throw new Error('bad commitTag ' + c);

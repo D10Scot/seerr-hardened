@@ -48,7 +48,8 @@ Verify before running: [docs/VERIFY.md](docs/VERIFY.md).
 
 ## How patches arrive
 
-Renovate (shared preset `renovate/image.json`) opens pull requests for base digests, the upstream
+**Inactive until central is merged and tagged** (KD-002): the Renovate preset and the workflow pins reference a
+placeholder. Once that is done, Renovate (shared preset `renovate/image.json`) opens pull requests for base digests, the upstream
 version and GitHub Actions after a 7-day minimum release age. Base digest and patch bumps automerge
 once the required checks are green; minor, major and Action bumps wait for review. A weekly rebuild
 and rescan covers the gaps between bumps.
