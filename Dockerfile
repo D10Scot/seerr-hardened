@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # renovate: datasource=github-tags depName=seerr-team/seerr versioning=semver
 ARG APP_VERSION=v3.5.2
-ARG APP_COMMIT=18a90b4ed962cc56abc9087e305da5c18a3c7275
+ARG APP_COMMIT=f9be06872644eb780888add2119a27a490bd365c
 
 # Node 22 (binary) comes from the DHI node -dev image; the C toolchain, python3 and git come
 # from the DHI buildpack-deps -dev image. Both are Debian 13 with glibc 2.41, so the compiled add-ons match the runtime.
