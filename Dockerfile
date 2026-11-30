@@ -53,7 +53,6 @@ RUN set -eux \
 RUN set -eux \
  && pnpm install --frozen-lockfile --ignore-scripts \
  && find node_modules/.pnpm -path '*/node_modules/bcrypt/prebuilds' -type d -prune -exec rm -rf {} + \
- && pnpm rebuild sqlite3 bcrypt \
  && for d in node_modules/.pnpm/sqlite3@*/node_modules/sqlite3 node_modules/.pnpm/bcrypt@*/node_modules/bcrypt; do \
       if ! test -n "$(find "${d}/build/Release/obj.target" -name '*.o' -print -quit 2>/dev/null)"; then \
         echo "GATE native-build: no compiled object files under ${d}/build/Release/obj.target, so this add-on was not built from source" >&2; exit 1; fi; \
