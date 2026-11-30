@@ -31,6 +31,3 @@ exceptions:
   - rule: KD-004
     reason: "pnpm and node-headers tarballs are pinned by literal URL and sha256 in the Dockerfile; Renovate cannot update a hash, and a pnpm bump upstream fails the build until the pin is updated by hand (fails closed)"
     expires: 2027-02-26
-  - rule: KD-005
-    reason: "nodemailer forced to 10.2.1 at build time (override + lockfile-only re-resolve, guarded to nodemailer lines only) to clear fixable HIGH advisories in two transitive copies under email-templates; remove when upstream bumps"
-    expires: 2027-02-26
