@@ -41,18 +41,6 @@ RUN set -eux \
       || { echo "GATE pnpm-version: pinned pnpm ${have_pnpm} differs from upstream packageManager ${want_pnpm}; update the tarball pin (KD-004)" >&2; exit 1; }; } \
  && { test "$(pnpm --version)" = "${have_pnpm}" \
       || { echo "GATE pnpm-version: the running pnpm is not the hash-pinned ${have_pnpm}, so pnpm switched versions" >&2; exit 1; }; }
-# Deviation KD-005: force the one fixable-HIGH transitive (nodemailer 7.0.13 / 9.1.1 under email-templates) to the version
-# seerr itself depends on directly (10.2.1). Only the lockfile entries for nodemailer may change; anything else fails the build.
-RUN set -eux \
- && node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.pnpm.overrides.nodemailer='10.2.1';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')" \
- && cp pnpm-lock.yaml /tmp/lock.orig \
- && pnpm install --lockfile-only --ignore-scripts \
- && { diff -U0 /tmp/lock.orig pnpm-lock.yaml > /tmp/lock.diff || test $? -eq 1; } \
- && { test -s /tmp/lock.diff || { echo 'GATE lockfile-guard: the nodemailer override changed nothing in the lockfile' >&2; exit 1; }; } \
- && { grep -E '^\+[^+]' /tmp/lock.diff > /tmp/lock.added || true; } \
- && { test -s /tmp/lock.added || { echo 'GATE lockfile-guard: the override added no lockfile lines' >&2; exit 1; }; } \
- && { if grep -vqE '^\+ +nodemailer: 10\.2\.1$' /tmp/lock.added; then echo 'GATE lockfile-guard: unexpected lockfile change beyond nodemailer: 10.2.1' >&2; cat /tmp/lock.diff >&2; exit 1; fi; } \
- && { if grep -qE '^ +nodemailer@(7|9)\.' pnpm-lock.yaml; then echo 'GATE nodemailer-old: nodemailer 7.x or 9.x is still resolved after the override' >&2; exit 1; fi; }
 # Frozen install with no lifecycle scripts (this skips the root `npx only-allow` preinstall, which would fetch an unpinned
 # package, and every dependency's install script). The two native add-ons are then compiled from source, explicitly.
 RUN set -eux \

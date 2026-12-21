@@ -23,7 +23,7 @@ docker exec "${CONTAINER}" node -e "
 const c = require('/app/committag.json').commitTag;
 if (!/^[0-9a-f]{40}\$/.test(c)) throw new Error('bad commitTag ' + c);
 "
-# KD-005: the forced nodemailer 10.2.1 must work in email-templates' send path (render a seerr template, send via jsonTransport).
+# seerr's mail path: its direct nodemailer (10.2.1) transport must work with email-templates (render a seerr template, send via jsonTransport).
 docker exec "${CONTAINER}" node -e "
 const Email = require('email-templates');
 const nodemailer = require('nodemailer');
