@@ -9,6 +9,12 @@ central pipeline in [D10Scot/hardened-images](https://github.com/D10Scot/hardene
 Runs as `65532:65532` on a read-only root filesystem with all capabilities dropped, on the Docker Hardened Images Node 22
 runtime (no shell, no package manager, no npm).
 
+## Status
+
+**No image is published yet.** The vulnerability gate fails on dependencies in upstream v3.5.2's lockfile, and no exception
+has been approved: see [docs/known-defects.md](docs/known-defects.md) UD-002 and KD-008. The commands below apply once an
+image exists.
+
 ## Run
 
 ```bash
@@ -33,7 +39,7 @@ services:
     read_only: true
     user: "65532:65532"
     cap_drop: [ALL]
-    security_opt: ["no-new-privileges=true"]
+    security_opt: ["no-new-privileges:true"]
     tmpfs:
       - /app/.next/cache:size=256m,mode=1777
       - /tmp:size=64m,mode=1777
@@ -48,11 +54,10 @@ Verify before running: [docs/VERIFY.md](docs/VERIFY.md).
 
 ## How patches arrive
 
-**Inactive until central is merged and tagged** (KD-002): the Renovate preset and the workflow pins reference a
-placeholder. Once that is done, Renovate (shared preset `renovate/image.json`) opens pull requests for base digests, the upstream
-version and GitHub Actions after a 7-day minimum release age. Base digest and patch bumps automerge
-once the required checks are green; minor, major and Action bumps wait for review. A weekly rebuild
-and rescan covers the gaps between bumps.
+Patch automation is inactive while the central Renovate is in dry run. Once it is active, Renovate (shared preset
+`renovate/image.json`) is designed to open pull requests for base digests, the upstream version and GitHub Actions.
+The preset intends base digest and app patch bumps to automerge once the required checks are green; minor, major,
+Action and security-alert bumps wait for review. After a first publish, the image is rebuilt and rescanned weekly.
 
 ## Differences from the upstream image
 
@@ -60,8 +65,6 @@ and rescan covers the gaps between bumps.
 - Debian 13 (glibc) DHI Node 22 runtime instead of Alpine; no shell, `npm` or `apk`.
 - Runs as `65532:65532`. A `/app/config` volume created by the upstream image (owned by uid 1000) must be chowned first.
 - `/app/.next/cache` needs a writable mount (tmpfs above); the root filesystem is read-only.
-- `nodemailer` is forced to 10.2.1 (what seerr depends on directly) to clear fixable HIGH advisories in a transitive copy;
-  see [docs/known-defects.md](docs/known-defects.md) KD-005.
 - A `HEALTHCHECK` using the bundled Node runtime probes `/api/v1/status`.
 
 ## Licence

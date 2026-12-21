@@ -20,7 +20,8 @@
 - **Build inputs beyond the lockfile:** the pnpm 10.24.0 tarball and the Node 22 headers tarball are fetched with
   `ADD --checksum=sha256:...` (hash in the Dockerfile); `sqlite3` and `bcrypt` are compiled from source (no prebuilt binary is
   used for them); `sharp`/libvips prebuilt optional packages are accepted at lockfile integrity (see KD-003).
-- **Deviations:** see [known-defects.md](known-defects.md) (KD-005: nodemailer override applied at build time).
+- **Deviations:** see [known-defects.md](known-defects.md) (KD-004: two build inputs pinned by literal hash). Upstream's lockfile
+  is built unaltered.
 
 Signing and attestation happen only inside `D10Scot/hardened-images/.github/workflows/publish-image.yml`,
 on GitHub-hosted runners, keyless via GitHub OIDC. This repository can influence the build only
