@@ -5,9 +5,9 @@ ARG APP_COMMIT=18a90b4ed962cc56abc9087e305da5c18a3c7275
 
 # Node 22 (binary) comes from the DHI node -dev image; the C toolchain, python3 and git come
 # from the DHI buildpack-deps -dev image. Both are Debian 13 with glibc 2.41, so the compiled add-ons match the runtime.
-FROM dhi.io/node:22.23.5-debian13-dev@sha256:1882aad19de07f1ea983f6a2eb78f75d39c1d3e40a2fc2a1dada4da373e19ece AS nodedev
+FROM dhi.io/node:22.24.0-debian13-dev@sha256:6d80aca54af7bffbe7662ad91a8bf307dd791cc54ef507fad56d27675e57c3ae AS nodedev
 
-FROM dhi.io/buildpack-deps:trixie-debian13-dev@sha256:34f82081f80fa4dc36d700d90c618f9c2095fe9e68b2ec5f6a7f41347573469e AS build
+FROM dhi.io/buildpack-deps:trixie-debian13-dev@sha256:2064f755cfcfc211f3b0495cdb4b778ed29255df047a210091327de73f41522f AS build
 ARG APP_VERSION
 ARG APP_COMMIT
 COPY --from=nodedev /usr/bin/node /usr/bin/node
@@ -18,10 +18,10 @@ COPY --from=nodedev /usr/lib/nodejs /usr/lib/nodejs
 ADD --checksum=sha256:196f4bd174ebcbd99786b33452f144cb2dc32ef4e7138ed44491e9d43d702d75 https://registry.npmjs.org/pnpm/-/pnpm-10.24.0.tgz /tmp/pnpm.tgz
 # Node headers for node-gyp, so it never downloads them. sqlite3 and bcrypt are N-API add-ons, whose ABI is stable across
 # Node 22.x, so these headers need not track the DHI runtime's patch version. Hash from nodejs.org SHASUMS256.txt.
-ADD --checksum=sha256:be890e343a72acd49e3b0491aefdc55400ed8a8fa29272d2d1ad19823e80035f https://nodejs.org/dist/v22.23.5/node-v22.23.5-headers.tar.gz /tmp/node-headers.tgz
+ADD --checksum=sha256:f4a0e9f27df462f6a72eadc685fc5088fe2824191cdc8a370e1c24c3144a8e12 https://nodejs.org/dist/v22.24.0/node-v22.24.0-headers.tar.gz /tmp/node-headers.tgz
 ENV CI=true HUSKY=0 NEXT_TELEMETRY_DISABLED=1 CYPRESS_INSTALL_BINARY=0 \
     npm_config_manage_package_manager_versions=false \
-    npm_config_build_from_source=true npm_config_nodedir=/opt/node-headers/node-v22.23.5 \
+    npm_config_build_from_source=true npm_config_nodedir=/opt/node-headers/node-v22.24.0 \
     NODE_OPTIONS=--max-old-space-size=4096
 RUN set -eux \
  && mkdir -p /opt/pnpm /opt/node-headers /usr/local/bin \
@@ -84,7 +84,7 @@ RUN set -eux \
  && printf '{"commitTag": "%s"}\n' "${APP_COMMIT}" > /out/app/committag.json \
  && touch /out/writable/config/DOCKER
 
-FROM dhi.io/node:22.23.5-debian13@sha256:ada4fa015d781be8258779c4dc8705c67894fed1c18ab3e33d615d3c14a40a45
+FROM dhi.io/node:22.24.0-debian13@sha256:f7e9f7a71867ae07d40249ac303aa6950945ba61efb4d8a89c4c99d047dfb440
 ARG APP_VERSION
 ARG APP_COMMIT
 LABEL org.opencontainers.image.source="https://github.com/D10Scot/seerr-hardened" \
