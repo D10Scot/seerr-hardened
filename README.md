@@ -55,10 +55,10 @@ Verify before running: [docs/VERIFY.md](docs/VERIFY.md).
 
 ## How patches arrive
 
-Patch automation is inactive while the central Renovate is in dry run. Once it is active, Renovate (shared preset
+The central, self-hosted Renovate (shared preset
 `renovate/image.json`) is designed to open pull requests for base digests, the upstream version and GitHub Actions.
 The preset intends base digest and app patch bumps to automerge once the required checks are green; minor, major,
-Action and security-alert bumps wait for review. After a first publish, the image is rebuilt and rescanned weekly.
+Action and security-alert bumps wait for review. No update pull request from it has been observed here yet. After a first publish, the image is rebuilt and rescanned weekly.
 
 ## Differences from the upstream image
 

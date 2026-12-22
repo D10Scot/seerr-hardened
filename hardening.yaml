@@ -31,3 +31,7 @@ exceptions:
   - rule: KD-004
     reason: "pnpm and node-headers tarballs are pinned by literal URL and sha256 in the Dockerfile; Renovate cannot update a hash, and a pnpm bump upstream fails the build until the pin is updated by hand (fails closed)"
     expires: 2027-02-26
+scan:
+  not_installed:
+    - {path: gen-docs/pnpm-lock.yaml, reason: "documentation site; no Dockerfile stage installs from it (the only install is pnpm at the source root, which has no workspace file)"}
+    - {path: bin/duplicate-detector/pnpm-lock.yaml, reason: "maintainer tool; no Dockerfile stage installs from it (the only install is pnpm at the source root, which has no workspace file)"}
