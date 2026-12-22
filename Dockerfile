@@ -66,9 +66,9 @@ RUN set -eux \
 COPY scripts/remove-unused.sh scripts/check-removed.js scripts/load-check.js /opt/scripts/
 RUN set -eux \
  && pnpm prune --prod --ignore-scripts \
- && sh /opt/scripts/remove-unused.sh \
  && rm -rf node_modules/.pnpm/@next+swc-* .next/cache \
  && find node_modules .next -name '*.map' -type f -delete \
+ && sh /opt/scripts/remove-unused.sh \
  && node -e "require('sqlite3');require('bcrypt');require('sharp')" \
  && mkdir -p /out/app /out/writable/config /out/writable/.next/cache \
  && cp -a dist .next node_modules public package.json seerr-api.yml next.config.mjs /out/app/ \

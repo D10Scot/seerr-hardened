@@ -16,4 +16,5 @@ for b in sqlite3@*/node_modules/sqlite3/build; do
   test -f "${b}/Release/node_sqlite3.node"
 done
 cd ..
+# Also clears the links left by the Dockerfile's earlier @next+swc deletion.
 find . -xtype l -delete
