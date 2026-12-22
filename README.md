@@ -12,7 +12,8 @@ runtime (no shell, no package manager, no npm).
 ## Status
 
 **No image is published yet.** The vulnerability gate fails on dependencies in upstream v3.5.2's lockfile, and no exception
-has been approved: see [docs/known-defects.md](docs/known-defects.md) UD-002 and KD-008. The commands below apply once an
+has been approved: see [docs/known-defects.md](docs/known-defects.md) UD-002 and KD-008. The app has not yet been started in CI from the
+current build (KD-009). The commands below apply once an
 image exists.
 
 ## Run
@@ -65,6 +66,8 @@ Action and security-alert bumps wait for review. After a first publish, the imag
 - Debian 13 (glibc) DHI Node 22 runtime instead of Alpine; no shell, `npm` or `apk`.
 - Runs as `65532:65532`. A `/app/config` volume created by the upstream image (owned by uid 1000) must be chowned first.
 - `/app/.next/cache` needs a writable mount (tmpfs above); the root filesystem is read-only.
+- Packages the running server does not use (among them `tar`, `preview-email` and `mailparser`) are deleted from the image,
+  so the shipped `pnpm-lock.yaml` lists more than is installed (KD-009).
 - A `HEALTHCHECK` using the bundled Node runtime probes `/api/v1/status`.
 
 ## Licence
@@ -73,6 +76,6 @@ The packaging in this repository is MIT licensed ([LICENSE](LICENSE)).
 
 Upstream [seerr-team/seerr](https://github.com/seerr-team/seerr) is MIT licensed (Copyright (c) 2020 sct). MIT has no source-offer
 obligation; its one obligation is that the copyright and permission notice travel with copies of the software, which this image
-satisfies by shipping upstream's `LICENSE` at `/usr/share/doc/seerr/LICENSE`. The image also redistributes about 3,000 npm
-packages (server dependencies and tree-shaken code inside the Next.js client bundle); every installed package's licence and
+satisfies by shipping upstream's `LICENSE` at `/usr/share/doc/seerr/LICENSE`. The image also redistributes npm packages:
+847 installed package versions for the server, plus tree-shaken code inside the Next.js client bundle; every installed package's licence and
 NOTICE files are shipped under `/usr/share/doc/seerr/third-party/`, alongside `pnpm-lock.yaml`.
