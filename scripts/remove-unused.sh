@@ -8,7 +8,7 @@
 set -eu
 cd node_modules/.pnpm
 rm -rf tar@* node-gyp@* cross-spawn@* foreground-child@* execa@* run-applescript@5.* display-notification@* \
-  preview-email@* mailparser@* nodemailer@9.*
+  preview-email@* nodemailer@9.*
 # sqlite3 build tree: keep the compiled add-on, drop objects, static libraries and the unpacked SQLite source.
 for b in sqlite3@*/node_modules/sqlite3/build; do
   find "${b}" -type f ! -path "${b}/Release/node_sqlite3.node" -delete
