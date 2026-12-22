@@ -61,16 +61,21 @@ RUN set -eux \
  && find node_modules/.pnpm -maxdepth 5 -type f \( -iname 'LICEN[CS]E*' -o -iname 'NOTICE*' -o -iname 'COPYING*' \) > /tmp/lics \
  && while read -r f; do install -D -m 0444 "${f}" "/out/licenses/${f#node_modules/.pnpm/}"; done < /tmp/lics \
  && test -s /tmp/lics
-# Production tree: devDependencies pruned, next's build-time SWC binaries and source maps dropped, runtime cache dir empty.
+# Production tree: devDependencies pruned, unused packages removed (KD-009), next's build-time SWC binaries and source
+# maps dropped, runtime cache dir empty. The last line loads the main users of what was touched, from the shipped tree.
+COPY scripts/remove-unused.sh scripts/check-removed.js scripts/load-check.js /opt/scripts/
 RUN set -eux \
  && pnpm prune --prod --ignore-scripts \
+ && sh /opt/scripts/remove-unused.sh \
  && rm -rf node_modules/.pnpm/@next+swc-* .next/cache \
  && find node_modules .next -name '*.map' -type f -delete \
  && node -e "require('sqlite3');require('bcrypt');require('sharp')" \
  && mkdir -p /out/app /out/writable/config /out/writable/.next/cache \
  && cp -a dist .next node_modules public package.json seerr-api.yml next.config.mjs /out/app/ \
  && printf '{"commitTag": "%s"}\n' "${APP_COMMIT}" > /out/app/committag.json \
- && touch /out/writable/config/DOCKER
+ && touch /out/writable/config/DOCKER \
+ && node /opt/scripts/check-removed.js /out/app \
+ && node /opt/scripts/load-check.js /out/app
 
 FROM dhi.io/node:22.24.0-debian13@sha256:f7e9f7a71867ae07d40249ac303aa6950945ba61efb4d8a89c4c99d047dfb440
 ARG APP_VERSION
@@ -82,7 +87,9 @@ LABEL org.opencontainers.image.source="https://github.com/D10Scot/seerr-hardened
       org.opencontainers.image.revision="${APP_COMMIT}"
 WORKDIR /app
 COPY --from=build /out/app/ /app/
-COPY --from=build --chown=65532:65532 /out/writable/ /app/
+# Only the two writable directories belong to the app user; one COPY each, so /app and /app/.next stay root-owned.
+COPY --from=build --chown=65532:65532 /out/writable/config/ /app/config/
+COPY --from=build --chown=65532:65532 /out/writable/.next/cache/ /app/.next/cache/
 COPY --from=build /src/LICENSE /usr/share/doc/seerr/LICENSE
 COPY --from=build /out/licenses/ /usr/share/doc/seerr/third-party/
 COPY --from=build /src/pnpm-lock.yaml /usr/share/doc/seerr/pnpm-lock.yaml
