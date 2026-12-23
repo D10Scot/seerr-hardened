@@ -79,6 +79,6 @@ The packaging in this repository is MIT licensed ([LICENSE](LICENSE)).
 
 Upstream [seerr-team/seerr](https://github.com/seerr-team/seerr) is MIT licensed (Copyright (c) 2020 sct). MIT has no source-offer
 obligation; its one obligation is that the copyright and permission notice travel with copies of the software, which this image
-satisfies by shipping upstream's `LICENSE` at `/usr/share/doc/seerr/LICENSE`. The image also redistributes npm packages:
-the npm packages the server installs, plus tree-shaken code inside the Next.js client bundle; every installed package's licence and
+satisfies by shipping upstream's `LICENSE` at `/usr/share/doc/seerr/LICENSE`. The image also redistributes the npm packages
+the server installs, plus tree-shaken code inside the Next.js client bundle; every installed package's licence and
 NOTICE files are shipped under `/usr/share/doc/seerr/third-party/`, alongside the overlay `pnpm-lock.yaml`.

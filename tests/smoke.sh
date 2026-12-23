@@ -68,6 +68,7 @@ console.log('overlay versions ok');
 "
 # Mail: render every seerr template with email-templates and seerr's direct nodemailer, into jsonTransport. Nothing is
 # sent, so delivery over SMTP (and TLS, auth and PGP) is not tested.
+# Nor is CSS inlining: email-templates does not apply <style> blocks by default and seerr's templates link no stylesheet.
 docker exec "${CONTAINER}" node -e "
 const fs = require('fs');
 const Email = require('email-templates');
@@ -95,7 +96,7 @@ if (names.join() !== expected.join()) throw new Error('email templates are ' + n
     const sent = await email.send({ template: root + '/' + name, message: { to: 'user@example.com' }, locals });
     const m = JSON.parse(sent.message);
     if (!m.subject || !m.subject.includes('smoke-title')) throw new Error(name + ': bad subject ' + m.subject);
-    if (!m.html || !m.html.includes('smoke-title') || !m.html.includes('style=')) throw new Error(name + ': html not rendered');
+    if (!m.html || !m.html.includes('smoke-title')) throw new Error(name + ': html not rendered');
     if (name === 'test-email' && !m.html.includes('smoke-body')) throw new Error('rendered mail missing body');
     console.log('email rendered', name);
   }

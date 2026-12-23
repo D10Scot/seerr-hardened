@@ -104,8 +104,44 @@ const EDITED_SNAPSHOTS = {
     ['      preview-email: 3.4.1', null],
   ],
 };
-// Registry metadata that pnpm records on a re-resolve. It names no package and changes no version.
-const METADATA = /^ {4}(libc: \[(glibc|musl)\]|deprecated: .*)$/;
+// Registry metadata that pnpm records on a re-resolve: exactly these lines, on exactly these packages.
+const GLIBC = '    libc: [glibc]';
+const MUSL = '    libc: [musl]';
+const ADDED_LINES = {
+  '@img/sharp-libvips-linux-arm64@1.3.4': GLIBC,
+  '@img/sharp-libvips-linux-arm@1.3.4': GLIBC,
+  '@img/sharp-libvips-linux-ppc64@1.3.4': GLIBC,
+  '@img/sharp-libvips-linux-riscv64@1.3.4': GLIBC,
+  '@img/sharp-libvips-linux-s390x@1.3.4': GLIBC,
+  '@img/sharp-libvips-linux-x64@1.3.4': GLIBC,
+  '@img/sharp-libvips-linuxmusl-arm64@1.3.4': MUSL,
+  '@img/sharp-libvips-linuxmusl-x64@1.3.4': MUSL,
+  '@img/sharp-linux-arm64@0.35.5': GLIBC,
+  '@img/sharp-linux-arm@0.35.5': GLIBC,
+  '@img/sharp-linux-ppc64@0.35.5': GLIBC,
+  '@img/sharp-linux-riscv64@0.35.5': GLIBC,
+  '@img/sharp-linux-s390x@0.35.5': GLIBC,
+  '@img/sharp-linux-x64@0.35.5': GLIBC,
+  '@img/sharp-linuxmusl-arm64@0.35.5': MUSL,
+  '@img/sharp-linuxmusl-x64@0.35.5': MUSL,
+  '@next/swc-linux-arm64-gnu@16.4.2': GLIBC,
+  '@next/swc-linux-arm64-musl@16.4.2': MUSL,
+  '@next/swc-linux-x64-gnu@16.4.2': GLIBC,
+  '@next/swc-linux-x64-musl@16.4.2': MUSL,
+  '@swc/core-linux-arm64-gnu@1.6.5': GLIBC,
+  '@swc/core-linux-arm64-musl@1.6.5': MUSL,
+  '@swc/core-linux-x64-gnu@1.6.5': GLIBC,
+  '@swc/core-linux-x64-musl@1.6.5': MUSL,
+  '@unrs/resolver-binding-linux-arm64-gnu@1.11.1': GLIBC,
+  '@unrs/resolver-binding-linux-arm64-musl@1.11.1': MUSL,
+  '@unrs/resolver-binding-linux-ppc64-gnu@1.11.1': GLIBC,
+  '@unrs/resolver-binding-linux-riscv64-gnu@1.11.1': GLIBC,
+  '@unrs/resolver-binding-linux-riscv64-musl@1.11.1': MUSL,
+  '@unrs/resolver-binding-linux-s390x-gnu@1.11.1': GLIBC,
+  '@unrs/resolver-binding-linux-x64-gnu@1.11.1': GLIBC,
+  '@unrs/resolver-binding-linux-x64-musl@1.11.1': MUSL,
+  'glob@13.0.6': '    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me',
+};
 
 const [mode, upstream, lock] = process.argv.slice(2);
 const read = (dir, file) => fs.readFileSync(path.join(dir, file), 'utf8');
@@ -148,7 +184,7 @@ function parse(text) {
 // email-templates' snapshot key carries its resolved peers.
 const editFor = (key) => EDITED_SNAPSHOTS[key.startsWith('email-templates@13.0.1(') ? 'email-templates@13.0.1' : key];
 
-function compareSection(name, before, after, added, removed, edit) {
+function compareSection(name, before, after, added, removed, edit, addedLines = {}) {
   const unquote = (k) => k.replace(/^'(.*)'$/, '$1');
   const addedMap = new Map(Object.entries(added).map(([k, v]) => [unquote(k), v]));
   const removedSet = new Set(removed.map(unquote));
@@ -158,15 +194,22 @@ function compareSection(name, before, after, added, removed, edit) {
       else if (!same(lines, addedMap.get(key))) problems.push(`${name}: ${key} differs from the pinned block (version or integrity)`);
       continue;
     }
-    let want = before.get(key).filter((l) => !METADATA.test(l));
+    let want = before.get(key);
+    let have = lines;
+    if (Object.hasOwn(addedLines, key)) {
+      const at = have.indexOf(addedLines[key]);
+      if (at < 0) problems.push(`${name}: ${key} lacks the expected line "${addedLines[key].trim().slice(0, 60)}"`);
+      else have = have.toSpliced(at, 1);
+    }
     for (const [from, to] of (edit && edit(key)) || []) {
       want = want.flatMap((l) => (l === from ? (to === null ? [] : [to]) : [l]));
     }
-    if (!same(lines.filter((l) => !METADATA.test(l)), want)) problems.push(`${name}: ${key || '(header)'} differs from upstream in a way that is not allowed`);
+    if (!same(have, want)) problems.push(`${name}: ${key || '(header)'} differs from upstream in a way that is not allowed`);
   }
   for (const key of before.keys()) if (!after.has(key) && !removedSet.has(key)) problems.push(`${name}: ${key} is removed and is not an allowed removal`);
   for (const key of addedMap.keys()) if (!after.has(key)) problems.push(`${name}: expected addition ${key} is missing`);
   for (const key of removedSet) if (after.has(key)) problems.push(`${name}: ${key} should be gone`);
+  for (const key of Object.keys(addedLines)) if (!after.has(key)) problems.push(`${name}: ${key}, which should gain a line, is missing`);
 }
 
 if (mode === 'before') {
@@ -198,7 +241,7 @@ if (mode === 'before') {
       }));
       compareSection(name, a[name], b[name], added, []);
     } else if (name === 'packages') {
-      compareSection(name, a[name], b[name], ADDED_PACKAGES, REMOVED_PACKAGES);
+      compareSection(name, a[name], b[name], ADDED_PACKAGES, REMOVED_PACKAGES, null, ADDED_LINES);
     } else if (name === 'snapshots') {
       compareSection(name, a[name], b[name], ADDED_SNAPSHOTS, REMOVED_SNAPSHOTS, editFor);
     } else {

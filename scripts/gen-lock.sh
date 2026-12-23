@@ -4,9 +4,15 @@
 # Usage: sh scripts/gen-lock.sh
 #
 # Dependencies the overrides newly pull in are resolved as of RESOLVE_CUTOFF, so a later run gives the same result.
+# It is also the cooldown: it must be at least 7 days old (STANDARD 6.2), and the script refuses a younger one.
 # Move it forward only when an override needs a release newer than this.
 set -eu
-RESOLVE_CUTOFF=2026-12-23T00:00:00Z
+RESOLVE_CUTOFF=2026-12-16T00:00:00Z
+
+# Minutes since the cutoff, which is what pnpm takes.
+age=$(node -e 'process.stdout.write(String(Math.floor((Date.now() - Date.parse(process.argv[1])) / 60000)))' "${RESOLVE_CUTOFF}")
+test "${age}" -ge $((7 * 24 * 60)) \
+  || { echo "gen-lock: RESOLVE_CUTOFF ${RESOLVE_CUTOFF} is less than 7 days old; releases that new are not adopted" >&2; exit 1; }
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
@@ -41,7 +47,6 @@ Object.assign(p.pnpm.overrides, {
 fs.writeFileSync(process.argv[1], JSON.stringify(p, null, 2) + "\n");
 ' "${tmp}/src/package.json"
 
-age=$(node -e 'process.stdout.write(String(Math.floor((Date.now() - Date.parse(process.argv[1])) / 60000)))' "${RESOLVE_CUTOFF}")
 # A clean environment, so no user npm or pnpm configuration changes the result.
 ( cd "${tmp}/src" && env -i PATH="${PATH}" HOME="${tmp}/home" CI=true npm_config_manage_package_manager_versions=false \
     node "${tmp}/pnpm/bin/pnpm.cjs" install --lockfile-only --ignore-scripts --config.engine-strict=false \
