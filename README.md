@@ -11,8 +11,8 @@ runtime (no shell, no package manager, no npm).
 
 ## Status
 
-**No image is published yet.** The vulnerability gate fails on `domutils`, and nothing has been approved for it: see
-[docs/known-defects.md](docs/known-defects.md) KD-008. The app has not yet been started in CI from the
+**No image is published yet.** The vulnerability gate fails on `domutils`. The override tried for it broke email rendering
+and was reverted: see [docs/known-defects.md](docs/known-defects.md) KD-008. The app has not yet been started in CI from the
 current build (KD-009). The commands below apply once an
 image exists.
 
