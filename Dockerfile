@@ -41,10 +41,19 @@ RUN set -eux \
       || { echo "GATE pnpm-version: pinned pnpm ${have_pnpm} differs from upstream packageManager ${want_pnpm}; update the tarball pin (KD-004)" >&2; exit 1; }; } \
  && { test "$(pnpm --version)" = "${have_pnpm}" \
       || { echo "GATE pnpm-version: the running pnpm is not the hash-pinned ${have_pnpm}, so pnpm switched versions" >&2; exit 1; }; }
+# Overlay lockfile (KD-001): build lock/ in place of upstream's package.json and pnpm-lock.yaml. The first gate fails when
+# upstream's two files are not the ones lock/ was generated from, or lock/ differs from them by more than the allowed
+# packages. Every new seerr release fails here until `sh scripts/gen-lock.sh` is run and the result reviewed.
+COPY lock/package.json lock/pnpm-lock.yaml lock/upstream.sha256 /opt/lock/
+COPY scripts/check-overlay.js /opt/scripts/
+RUN set -eux \
+ && node /opt/scripts/check-overlay.js before /src /opt/lock \
+ && cp /opt/lock/package.json /opt/lock/pnpm-lock.yaml /src/
 # Frozen install with no lifecycle scripts (this skips the root `npx only-allow` preinstall, which would fetch an unpinned
 # package, and every dependency's install script). The two native add-ons are then compiled from source, explicitly.
 RUN set -eux \
  && pnpm install --frozen-lockfile --ignore-scripts \
+ && node /opt/scripts/check-overlay.js installed /src /opt/lock \
  && find node_modules/.pnpm -path '*/node_modules/bcrypt/prebuilds' -type d -prune -exec rm -rf {} + \
  && pnpm rebuild sqlite3 bcrypt \
  && for d in node_modules/.pnpm/sqlite3@*/node_modules/sqlite3 node_modules/.pnpm/bcrypt@*/node_modules/bcrypt; do \
@@ -92,6 +101,7 @@ COPY --from=build --chown=65532:65532 /out/writable/config/ /app/config/
 COPY --from=build --chown=65532:65532 /out/writable/.next/cache/ /app/.next/cache/
 COPY --from=build /src/LICENSE /usr/share/doc/seerr/LICENSE
 COPY --from=build /out/licenses/ /usr/share/doc/seerr/third-party/
+# The overlay lockfile, which is what was installed (less KD-009).
 COPY --from=build /src/pnpm-lock.yaml /usr/share/doc/seerr/pnpm-lock.yaml
 USER 65532:65532
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 TZ=UTC

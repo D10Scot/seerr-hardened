@@ -3,8 +3,9 @@
 # code is not shipped. pnpm-lock.yaml is not touched. scripts/check-removed.js states separately what must be gone.
 #   tar, node-gyp                    install-time only (sqlite3 deps/extract.js, node-gyp builds)
 #   cross-spawn, foreground-child    reached only from glob's command line (bin.mjs), not the glob library
-#   preview-email and its own deps   email preview, which seerr turns off; email-templates loads it inside try/catch
-# Kept on purpose: nodemailer 7 (email-templates' require would otherwise resolve to another version), parse5 (cheerio loads it).
+#   preview-email and its own deps   email preview, which seerr turns off; email-templates loads it inside try/catch.
+#                                    The overlay lockfile (KD-001) no longer installs it; kept here as a second check.
+# Kept on purpose: parse5 (cheerio loads it).
 set -eu
 cd node_modules/.pnpm
 rm -rf tar@* node-gyp@* cross-spawn@* foreground-child@* execa@* run-applescript@5.* display-notification@* \

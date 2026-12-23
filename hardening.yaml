@@ -35,3 +35,4 @@ scan:
   not_installed:
     - {path: gen-docs/pnpm-lock.yaml, reason: "documentation site; no Dockerfile stage installs from it (the only install is pnpm at the source root, which has no workspace file)"}
     - {path: bin/duplicate-detector/pnpm-lock.yaml, reason: "maintainer tool; no Dockerfile stage installs from it (the only install is pnpm at the source root, which has no workspace file)"}
+    - {path: pnpm-lock.yaml, replaced_by: lock/pnpm-lock.yaml, reason: "the build installs the overlay lockfile instead (KD-001); scripts/check-overlay.js fails the build unless it did"}
