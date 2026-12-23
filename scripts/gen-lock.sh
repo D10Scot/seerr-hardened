@@ -37,15 +37,19 @@ tar xzf "${tmp}/pnpm.tgz" -C "${tmp}/pnpm" --strip-components=1
 node -e '
 const fs = require("fs");
 const p = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+p.pnpm.patchedDependencies = { ...p.pnpm.patchedDependencies, "domutils@4.1.2": "patches/domutils@4.1.2.patch" };
 Object.assign(p.pnpm.overrides, {
   "email-templates>preview-email": "-",
   "email-templates>nodemailer": "10.2.1",
   "cross-spawn@7": "7.1.2",
   "parse5@7": "8.1.1",
   "tar@7": "8.1.8",
+  "domutils@3": "4.1.2",
 });
 fs.writeFileSync(process.argv[1], JSON.stringify(p, null, 2) + "\n");
 ' "${tmp}/src/package.json"
+
+cp -R "${repo}/patches" "${tmp}/src/patches"
 
 # A clean environment, so no user npm or pnpm configuration changes the result.
 ( cd "${tmp}/src" && env -i PATH="${PATH}" HOME="${tmp}/home" CI=true npm_config_manage_package_manager_versions=false \
