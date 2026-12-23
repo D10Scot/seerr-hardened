@@ -11,10 +11,8 @@ runtime (no shell, no package manager, no npm).
 
 ## Status
 
-**No image is published yet.** The vulnerability gate fails on `domutils`. The override tried for it broke email rendering
-and was reverted: see [docs/known-defects.md](docs/known-defects.md) KD-008. The app has not yet been started in CI from the
-current build (KD-009). The commands below apply once an
-image exists.
+**No image is published yet.** Publishing happens from `main`. The shipped `domutils` carries a source patch of ours: see
+[docs/known-defects.md](docs/known-defects.md) KD-008. The commands below apply once an image exists.
 
 ## Run
 
@@ -63,8 +61,10 @@ Action and security-alert bumps wait for review. No update pull request from it 
 ## Differences from the upstream image
 
 - Built from source at a pinned commit; `sqlite3` and `bcrypt` are compiled in the build rather than downloaded as binaries.
-- Dependencies come from a corrected copy of upstream's lockfile (`lock/`, KD-001): newer `tar`, `cross-spawn` and `parse5`,
-  one `nodemailer`, and no email preview. Real email delivery is untested (KD-011).
+- Dependencies come from a corrected copy of upstream's lockfile (`lock/`, KD-001): newer `tar`, `cross-spawn`, `parse5`
+  and `domutils`, one `nodemailer`, and no email preview. Real email delivery is untested (KD-011).
+- `domutils` 4.1.2 is modified (`patches/`, KD-008). The SBOM and scanners report it as 4.1.2, but its `dist/index.js`
+  differs from the npm release by one added line.
 - Each new seerr release fails the build until `sh scripts/gen-lock.sh` is run and the result reviewed.
 - Debian 13 (glibc) DHI Node 22 runtime instead of Alpine; no shell, `npm` or `apk`.
 - Runs as `65532:65532`. A `/app/config` volume created by the upstream image (owned by uid 1000) must be chowned first.
