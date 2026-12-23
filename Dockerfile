@@ -48,7 +48,7 @@ COPY lock/package.json lock/pnpm-lock.yaml lock/upstream.sha256 /opt/lock/
 COPY scripts/check-overlay.js /opt/scripts/
 RUN set -eux \
  && node /opt/scripts/check-overlay.js before /src /opt/lock \
- && cp /opt/lock/package.json /opt/lock/pnpm-lock.yaml /src/
+ && true
 # Frozen install with no lifecycle scripts (this skips the root `npx only-allow` preinstall, which would fetch an unpinned
 # package, and every dependency's install script). The two native add-ons are then compiled from source, explicitly.
 RUN set -eux \
