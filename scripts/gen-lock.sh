@@ -43,7 +43,6 @@ Object.assign(p.pnpm.overrides, {
   "cross-spawn@7": "7.1.2",
   "parse5@7": "8.1.1",
   "tar@7": "8.1.8",
-  "domutils@3": "4.1.2",
 });
 fs.writeFileSync(process.argv[1], JSON.stringify(p, null, 2) + "\n");
 ' "${tmp}/src/package.json"
