@@ -33,6 +33,9 @@ const { createRequire } = require('module');
 const app = createRequire('/app/package.json');
 const templates = createRequire(app.resolve('email-templates'));
 const cheerio = createRequire(createRequire(templates.resolve('juice')).resolve('cheerio'));
+const cssSelect = createRequire(createRequire(cheerio.resolve('cheerio-select')).resolve('css-select'));
+const cheerioParser = createRequire(cheerio.resolve('htmlparser2'));
+const textParser = createRequire(createRequire(templates.resolve('html-to-text')).resolve('htmlparser2'));
 const version = (load, name) => {
   let dir = path.dirname(load.resolve(name));
   for (;;) {
@@ -49,6 +52,10 @@ for (const [from, load, name, want] of [
   ['the app', app, 'nodemailer', '10.2.1'],
   ['email-templates', templates, 'nodemailer', '10.2.1'],
   ['cheerio', cheerio, 'parse5', '8.1.1'],
+  ['cheerio', cheerio, 'domutils', '4.1.2'],
+  ['css-select', cssSelect, 'domutils', '4.1.2'],
+  ['the htmlparser2 that cheerio loads', cheerioParser, 'domutils', '4.1.2'],
+  ['the htmlparser2 that html-to-text loads', textParser, 'domutils', '4.1.2'],
 ]) {
   const have = version(load, name);
   if (have !== want) throw new Error(from + ' loads ' + name + ' ' + have + ', not ' + want);
@@ -58,11 +65,14 @@ if (dirs.length < 500) throw new Error('only ' + dirs.length + ' entries in node
 for (const dir of dirs) {
   if (/^(preview-email|mailparser|tar|cross-spawn)@/.test(dir)) throw new Error(dir + ' is in the image');
   if (/^nodemailer@/.test(dir) && !/^nodemailer@10\\.2\\.1(_|\$)/.test(dir)) throw new Error(dir + ' is in the image');
+  // 2.8.0 is for the dependents that declare ^2; no 3.x may be present.
+  if (/^domutils@/.test(dir) && !/^domutils@(4\\.1\\.2|2\\.8\\.0)\$/.test(dir)) throw new Error(dir + ' is in the image');
 }
 const lock = fs.readFileSync('/usr/share/doc/seerr/pnpm-lock.yaml', 'utf8');
-for (const entry of ['nodemailer@10.2.1', 'tar@8.1.8', 'cross-spawn@7.1.2', 'parse5@8.1.1']) {
+for (const entry of ['nodemailer@10.2.1', 'tar@8.1.8', 'cross-spawn@7.1.2', 'parse5@8.1.1', 'domutils@4.1.2']) {
   if (!lock.includes('\n  ' + entry + ':')) throw new Error('shipped lockfile lacks ' + entry);
 }
+if (lock.includes('\n  domutils@3.')) throw new Error('shipped lockfile still lists domutils 3');
 if (lock.includes('\n  preview-email@')) throw new Error('shipped lockfile still lists preview-email');
 console.log('overlay versions ok');
 "

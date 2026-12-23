@@ -14,10 +14,12 @@ const OVERRIDES = {
   'cross-spawn@7': '7.1.2',
   'parse5@7': '8.1.1',
   'tar@7': '8.1.8',
+  'domutils@3': '4.1.2',
 };
-// Versions that must be installed, and names of which no other version may be. parse5 6 belongs to a type-only dependency.
-const REQUIRED = ['tar@8.1.8', 'cross-spawn@7.1.2', 'parse5@8.1.1', 'nodemailer@10.2.1'];
-const ONLY = { tar: ['8.1.8'], 'cross-spawn': ['7.1.2'], parse5: ['8.1.1', '6.0.1'], nodemailer: ['10.2.1'], 'preview-email': [], mailparser: [] };
+// Versions that must be installed, and names of which no other version may be. parse5 6 belongs to a type-only dependency;
+// domutils 2.8.0 is what the dependents that declare ^2 get.
+const REQUIRED = ['tar@8.1.8', 'cross-spawn@7.1.2', 'parse5@8.1.1', 'nodemailer@10.2.1', 'domutils@4.1.2'];
+const ONLY = { tar: ['8.1.8'], 'cross-spawn': ['7.1.2'], parse5: ['8.1.1', '6.0.1'], nodemailer: ['10.2.1'], 'preview-email': [], mailparser: [], domutils: ['4.1.2', '2.8.0'] };
 
 // Packages only in the overlay: the exact packages and snapshots blocks, integrity included.
 const ADDED_PACKAGES = {
@@ -25,6 +27,26 @@ const ADDED_PACKAGES = {
     '  cross-spawn@7.1.2:',
     '    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}',
     "    engines: {node: '>= 8'}",
+  ],
+  'dom-serializer@3.2.0': [
+    '  dom-serializer@3.2.0:',
+    '    resolution: {integrity: sha512-qSwy2wBIDAEcElArdIvo2TIarfWJuyKrtmNFPQ43l3ADeEdvXxTcmjFKb+Xw+1ryolATMQLCsecVnypTnFeHKg==}',
+    "    engines: {node: '>=20.19.0'}",
+  ],
+  'domelementtype@3.0.0': [
+    '  domelementtype@3.0.0:',
+    '    resolution: {integrity: sha512-umCQid3jKbDmVjx8jGaW7uUykm4DEUeyV21hPxNMo2nV955DhUThwqyOIDtreepP31hl84X7G5U9ZfsWvIB3Pg==}',
+    "    engines: {node: '>=20.19.0'}",
+  ],
+  'domhandler@6.0.1': [
+    '  domhandler@6.0.1:',
+    '    resolution: {integrity: sha512-gYzvtM72ZtxQO0T048kd6HWSbbGCNOUwcnfQ01cqIJ4X2IYKFFHZ5mKvrQETcFXxsRObZulDaKmy//R7TPtsBg==}',
+    "    engines: {node: '>=20.19.0'}",
+  ],
+  'domutils@4.1.2': [
+    '  domutils@4.1.2:',
+    '    resolution: {integrity: sha512-oSgrKh9KaGyxAsJSThQksmgAExC1H+pns6jiR63KYshmOIO96L5mt77RwcjsVT9SyRH/AyjLOVqORK49HQ+XAg==}',
+    "    engines: {node: '>=20.19.0'}",
   ],
   'entities@9.0.0': [
     '  entities@9.0.0:',
@@ -49,6 +71,28 @@ const ADDED_SNAPSHOTS = {
     '      shebang-command: 2.0.0',
     '      which: 2.0.2',
   ],
+  'dom-serializer@3.2.0': [
+    '  dom-serializer@3.2.0:',
+    '    dependencies:',
+    '      domelementtype: 3.0.0',
+    '      domhandler: 6.0.1',
+    '      entities: 9.0.0',
+  ],
+  'domelementtype@3.0.0': [
+    '  domelementtype@3.0.0: {}',
+  ],
+  'domhandler@6.0.1': [
+    '  domhandler@6.0.1:',
+    '    dependencies:',
+    '      domelementtype: 3.0.0',
+  ],
+  'domutils@4.1.2': [
+    '  domutils@4.1.2:',
+    '    dependencies:',
+    '      dom-serializer: 3.2.0',
+    '      domelementtype: 3.0.0',
+    '      domhandler: 6.0.1',
+  ],
   'entities@9.0.0': [
     '  entities@9.0.0: {}',
   ],
@@ -64,7 +108,7 @@ const ADDED_SNAPSHOTS = {
 const REMOVED_PACKAGES = [
   "'@isaacs/fs-minipass@4.0.1'", "'@selderee/plugin-htmlparser2@0.12.0'", "'@zone-eu/mailsplit@5.4.16'",
   'bundle-name@4.1.1', 'chownr@3.0.0', 'cross-spawn@7.0.6', 'deepmerge-ts@8.0.2', 'default-browser-id@5.0.1',
-  'default-browser@5.5.1', 'define-lazy-prop@3.0.0', 'display-notification@3.0.0', 'domutils@3.2.2',
+  'default-browser@5.5.1', 'define-lazy-prop@3.0.0', 'display-notification@3.0.0', 'domutils@3.1.0', 'domutils@3.2.2',
   'encoding-japanese@2.3.0', 'entities@6.0.1', 'escape-string-applescript@3.0.0', 'execa@5.1.1', 'get-port@7.2.0',
   'get-stream@6.0.1', 'he@1.2.0', 'html-to-text@10.0.1', 'htmlparser2@10.1.0', 'human-signals@2.1.0',
   'is-docker@3.0.0', 'is-inside-container@1.0.0', 'is-wsl@3.1.1', 'leac@0.7.0', 'libbase64@1.3.0', 'libmime@5.4.3',
@@ -77,7 +121,7 @@ const REMOVED_SNAPSHOTS = [
   "'@isaacs/fs-minipass@4.0.1'", "'@selderee/plugin-htmlparser2@0.12.0(selderee@0.12.0)'",
   "'@zone-eu/mailsplit@5.4.16'", 'bundle-name@4.1.1', 'chownr@3.0.0', 'cross-spawn@7.0.6', 'deepmerge-ts@8.0.2',
   'default-browser-id@5.0.1', 'default-browser@5.5.1', 'define-lazy-prop@3.0.0', 'display-notification@3.0.0',
-  'domutils@3.2.2', 'encoding-japanese@2.3.0', 'entities@6.0.1', 'escape-string-applescript@3.0.0', 'execa@5.1.1',
+  'domutils@3.1.0', 'domutils@3.2.2', 'encoding-japanese@2.3.0', 'entities@6.0.1', 'escape-string-applescript@3.0.0', 'execa@5.1.1',
   'get-port@7.2.0', 'get-stream@6.0.1', 'he@1.2.0', 'html-to-text@10.0.1', 'htmlparser2@10.1.0',
   'human-signals@2.1.0', 'is-docker@3.0.0', 'is-inside-container@1.0.0', 'is-wsl@3.1.1', 'leac@0.7.0',
   'libbase64@1.3.0', 'libmime@5.4.3', 'libqp@2.1.1', 'linkify-it@5.0.2', 'mailparser@3.9.20', 'nodemailer@7.0.13',
@@ -89,8 +133,13 @@ const REMOVED_SNAPSHOTS = [
 const parse5 = [['      parse5: 7.3.0', '      parse5: 8.1.1']];
 const crossSpawn = [['      cross-spawn: 7.0.6', '      cross-spawn: 7.1.2']];
 const tar = [['      tar: 7.5.22', '      tar: 8.1.8']];
+const domutils = [['      domutils: 3.1.0', '      domutils: 4.1.2']];
 const EDITED_SNAPSHOTS = {
-  'cheerio@1.0.0': parse5,
+  'cheerio-select@2.1.0': domutils,
+  'cheerio@1.0.0': [...parse5, ...domutils],
+  'css-select@5.1.0': domutils,
+  'htmlparser2@8.0.2': domutils,
+  'htmlparser2@9.1.0': domutils,
   'parse5-htmlparser2-tree-adapter@7.1.0': parse5,
   'parse5-parser-stream@7.1.2': parse5,
   'eslint@9.39.3(jiti@2.6.1)': crossSpawn,
