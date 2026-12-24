@@ -5,9 +5,9 @@ ARG APP_COMMIT=18a90b4ed962cc56abc9087e305da5c18a3c7275
 
 # Node 22 (binary) comes from the DHI node -dev image; the C toolchain, python3 and git come
 # from the DHI buildpack-deps -dev image. Both are Debian 13 with glibc 2.41, so the compiled add-ons match the runtime.
-FROM dhi.io/node:22.24.0-debian13-dev@sha256:6d80aca54af7bffbe7662ad91a8bf307dd791cc54ef507fad56d27675e57c3ae AS nodedev
+FROM dhi.io/node:22.24.0-debian13-dev@sha256:81de9014ffefec0ee5a632c38de60f74dae7f7865fca88edfd54f0d221614935 AS nodedev
 
-FROM dhi.io/buildpack-deps:trixie-debian13-dev@sha256:2064f755cfcfc211f3b0495cdb4b778ed29255df047a210091327de73f41522f AS build
+FROM dhi.io/buildpack-deps:trixie-debian13-dev@sha256:05de3d491e384e199b9da8df632e8f61b17ab31f25e1895e73f85df093268b4a AS build
 ARG APP_VERSION
 ARG APP_COMMIT
 COPY --from=nodedev /usr/bin/node /usr/bin/node
@@ -88,7 +88,7 @@ RUN set -eux \
  && node /opt/scripts/check-removed.js /out/app \
  && node /opt/scripts/load-check.js /out/app
 
-FROM dhi.io/node:22.24.0-debian13@sha256:f7e9f7a71867ae07d40249ac303aa6950945ba61efb4d8a89c4c99d047dfb440
+FROM dhi.io/node:22.24.0-debian13@sha256:2ac174d23a1a3a804c2f1dd82ef87a291259f4162a584346d2c436f73960c05f
 ARG APP_VERSION
 ARG APP_COMMIT
 LABEL org.opencontainers.image.source="https://github.com/D10Scot/seerr-hardened" \
