@@ -3,7 +3,8 @@
 - **Mode:** S (source build). Upstream [seerr-team/seerr](https://github.com/seerr-team/seerr) is public MIT source with a
   hash-bearing `pnpm-lock.yaml`. DHI has no seerr image (Mode W impossible: `dhi.io/v2/seerr/tags/list` returns 404 with a valid
   token). Mode R (repackaging upstream's signed image) is strictly weaker, see below.
-- **SLSA claim:** Designed for L3; not claimed as observed (that is the repository owner's decision).
+- **SLSA claim:** Designed for L3, not observed: the published image's signature, provenance and SBOMs verify, but claiming L3 is the repository owner's decision, not yet made.
+  What has been verified is listed below.
 - **Verified on the first published image** (2026-12-24, `ghcr.io/d10scot/seerr@sha256:37fc8987423eae0fc394294313d8c5e67d33cb37fa89ee38ba1b5a5288453aba`,
   build run [51628956965](https://github.com/D10Scot/seerr-hardened/actions/runs/51628956965)):
   - cosign signature on the index;

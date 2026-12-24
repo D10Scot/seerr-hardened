@@ -1,7 +1,7 @@
 # seerr-hardened
 
 - **Mode:** S (source build)
-- **SLSA claim:** Designed for L3; not claimed as observed. What has been verified is in [docs/SLSA.md](docs/SLSA.md).
+- **SLSA claim:** Designed for L3, not observed: the published image's signature, provenance and SBOMs verify, but claiming L3 is the repository owner's decision, not yet made.
 - **Image:** `ghcr.io/d10scot/seerr`
 
 Hardened, rebuilt-from-source packaging of [seerr-team/seerr](https://github.com/seerr-team/seerr), built by the
