@@ -1,7 +1,7 @@
 # seerr-hardened
 
 - **Mode:** S (source build)
-- **SLSA claim:** Designed for L3, not observed: no image has been published and verified yet.
+- **SLSA claim:** Designed for L3, not observed: the published image's signature, provenance and SBOMs verify, but claiming L3 is the repository owner's decision, not yet made.
 - **Image:** `ghcr.io/d10scot/seerr`
 
 Hardened, rebuilt-from-source packaging of [seerr-team/seerr](https://github.com/seerr-team/seerr), built by the
@@ -11,8 +11,13 @@ runtime (no shell, no package manager, no npm).
 
 ## Status
 
-**No image is published yet.** Publishing happens from `main`. The shipped `domutils` carries a source patch of ours: see
-[docs/known-defects.md](docs/known-defects.md) KD-008. The commands below apply once an image exists.
+The first image was published from `main` at `6baf11c` (build run [51628956965](https://github.com/D10Scot/seerr-hardened/actions/runs/51628956965), amd64 and arm64):
+
+`ghcr.io/d10scot/seerr@sha256:37fc8987423eae0fc394294313d8c5e67d33cb37fa89ee38ba1b5a5288453aba`
+
+It was tagged `latest`, `3.5.2` and `3.5.2-6baf11c`. On 2026-12-24 its signature, provenance and per-platform SPDX SBOMs
+verified, and it could be pulled anonymously. A later build moves the tags, so pin and verify by digest. The shipped
+`domutils` carries a source patch of ours: see [docs/known-defects.md](docs/known-defects.md) KD-008.
 
 ## Run
 
@@ -56,7 +61,7 @@ Verify before running: [docs/VERIFY.md](docs/VERIFY.md).
 The central, self-hosted Renovate (shared preset
 `renovate/image.json`) is designed to open pull requests for base digests, the upstream version and GitHub Actions.
 The preset intends base digest and app patch bumps to automerge once the required checks are green; minor, major,
-Action and security-alert bumps wait for review. No update pull request from it has been observed here yet. After a first publish, the image is rebuilt and rescanned weekly.
+Action and security-alert bumps wait for review. No update pull request from it has been observed here yet. The workflows schedule a rebuild (Mondays 03:00 UTC) and a rescan (Mondays 05:00 UTC) each week; neither has run on schedule yet.
 
 ## Differences from the upstream image
 
