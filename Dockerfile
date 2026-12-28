@@ -7,7 +7,7 @@ ARG APP_COMMIT=18a90b4ed962cc56abc9087e305da5c18a3c7275
 # from the DHI buildpack-deps -dev image. Both are Debian 13 with glibc 2.41, so the compiled add-ons match the runtime.
 FROM dhi.io/node:22.24.0-debian13-dev@sha256:c7fb3a3d32f0c5506c082bce35ab7b0f7839c244124c6b5e7ecc36c589c1db7a AS nodedev
 
-FROM dhi.io/buildpack-deps:trixie-debian13-dev@sha256:05de3d491e384e199b9da8df632e8f61b17ab31f25e1895e73f85df093268b4a AS build
+FROM dhi.io/buildpack-deps:trixie-debian13-dev@sha256:6572b1bafc9b1063631cfc9764a466b0b33f491fb0140245aa1e373ace54cdf2 AS build
 ARG APP_VERSION
 ARG APP_COMMIT
 COPY --from=nodedev /usr/bin/node /usr/bin/node
