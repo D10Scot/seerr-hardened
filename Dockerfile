@@ -5,7 +5,7 @@ ARG APP_COMMIT=18a90b4ed962cc56abc9087e305da5c18a3c7275
 
 # Node 22 (binary) comes from the DHI node -dev image; the C toolchain, python3 and git come
 # from the DHI buildpack-deps -dev image. Both are Debian 13 with glibc 2.41, so the compiled add-ons match the runtime.
-FROM dhi.io/node:22.24.0-debian13-dev@sha256:c7fb3a3d32f0c5506c082bce35ab7b0f7839c244124c6b5e7ecc36c589c1db7a AS nodedev
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:556eb9e431a38e749fe1a7110883bcd1eede3346f9b707e6d8aa11e2b97df6f6 AS nodedev
 
 FROM dhi.io/buildpack-deps:trixie-debian13-dev@sha256:6572b1bafc9b1063631cfc9764a466b0b33f491fb0140245aa1e373ace54cdf2 AS build
 ARG APP_VERSION
@@ -88,7 +88,7 @@ RUN set -eux \
  && node /opt/scripts/check-removed.js /out/app \
  && node /opt/scripts/load-check.js /out/app
 
-FROM dhi.io/node:22.24.0-debian13@sha256:2ac174d23a1a3a804c2f1dd82ef87a291259f4162a584346d2c436f73960c05f
+FROM dhi.io/node:26.15.1-debian13@sha256:b1ccd655383121a22864503a1955176da45e0c674ccf47e7e9cc4a29bf264860
 ARG APP_VERSION
 ARG APP_COMMIT
 LABEL org.opencontainers.image.source="https://github.com/D10Scot/seerr-hardened" \
